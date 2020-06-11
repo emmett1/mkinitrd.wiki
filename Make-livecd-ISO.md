@@ -18,7 +18,7 @@ in this guide i'm targetting LFS but should work on other distro too. Your LFS s
 - CONFIG_SQUASHFS=m
 
 ## Now time to build the ISO
-I'm assuming your LFS system is in `/mnt/lfs` directory.
+I'm assuming your LFS system is in `/mnt/lfs` directory. Command in this guide that start with `$` is running as normal user and `#` is running as root.
 
 ### Cloning mkinitrd repository
 ```
@@ -71,7 +71,7 @@ $ cp -v /mnt/lfs/boot/vmlinuz-<kernelversion> live/boot/vmlinuz
 $ cp -v /mnt/lfs/boot/initrd-<kernelversion>.img live/boot/initrd
 ```
 
-## Write simple isolinux.cfg file
+### Write isolinux.cfg file
 Write isolinux.cfg file into `live/isolinux/` directory. Heres is my own simple isolinux.cfg file.
 ```
 $ cat live/isolinux/isolinux.cfg
