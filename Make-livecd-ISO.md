@@ -1,0 +1,126 @@
+## Introduction
+
+in this guide i'm targetting LFS but should work on other distro too. Your LFS system that need to make livecd can't be running, so get any distro livecd to boot from, or do it from your currently running distro.
+
+## Host requirement
+- squashfs-tools
+- wget/curl (for downloading syslinux source)
+- git (to clone this mkinitrd repository)
+- libisoburn (for generating the iso)
+
+## Target requirement
+- cpio
+- installed kernel
+
+## Target kernel requirement (not 100% sure, need tester)
+- CONFIG_OVERLAY_FS=m
+- CONFIG_CDROM=m
+- CONFIG_SQUASHFS=m
+
+## Now time to build the ISO
+I'm assuming your LFS system is in `/mnt/lfs` directory.
+
+### Cloning mkinitrd repository
+```
+$ git clone https://github.com/emmett1/mkinitrd
+```
+
+### Fetch latest syslinux source
+```
+$ wget -c http://www.kernel.org/pub/linux/utils/boot/syslinux/syslinux-6.03.tar.xz
+```
+
+### Prepare working directory for livecd
+```
+$ mkdir -p live/{rootfs,isolinux,boot}
+```
+
+### Extract syslinux source then copy required files
+```
+$ tar xvf syslinux-6.03.tar.xz
+$ cp syslinux-6.03/bios/com32/elflink/ldlinux/ldlinux.c32 live/isolinux
+$ cp syslinux-6.03/bios/com32/chain/chain.c32 live/isolinux
+$ cp syslinux-6.03/bios/core/isolinux.bin live/isolinux
+$ cp syslinux-6.03/bios/com32/libutil/libutil.c32 live/isolinux
+$ cp syslinux-6.03/bios/com32/modules/reboot.c32 live/isolinux
+$ cp syslinux-6.03/bios/com32/menu/menu.c32 live/isolinux
+$ cp syslinux-6.03/bios/com32/lib/libcom32.c32 live/isolinux
+$ cp syslinux-6.03/bios/com32/modules/poweroff.c32 live/isolinux
+```
+
+### Squash your LFS system into live directory
+I'm using zstd compression for squashing filesystem, you can use other compression if zstd not supported on your host's squashfs-tools. You can use `-e <directory>` to exclude directory into your squashed filesystem. Here i'm excluding /root and /tmp directory. I'm sure you dont want to include junks in your livecd iso.
+```
+# mksquashfs /mnt/lfs live/rootfs/filesystem.sfs -b 1048576 -comp zstd -e /mnt/lfs/root/* -e /mnt/lfs/tmp/*
+```
+
+### Generate initrd using mkinitrd script cloned before
+First you need to install `mkinitrd` into target system by using DESTDIR
+```
+# make DESTDIR=/mnt/lfs install
+```
+Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment.
+```
+# mkinitrd <kernelversion>
+# exit
+```
+### Copy kernel and initrd into live directory
+I'm assume your installed kernel with name `vmlinuz-<kernelversion>`. So copy over both kernel and initrd with name `vmlinuz` and `initrd` respectively into `live/boot/` directory. 
+```
+$ cp -v /mnt/lfs/boot/vmlinuz-<kernelversion> live/boot/vmlinuz
+$ cp -v /mnt/lfs/boot/initrd-<kernelversion>.img live/boot/initrd
+```
+
+## Write simple isolinux.cfg file
+Write isolinux.cfg file into `live/isolinux/` directory. Heres is my own simple isolinux.cfg file.
+```
+$ cat live/isolinux/isolinux.cfg
+UI /isolinux/menu.c32
+DEFAULT silent
+TIMEOUT 100
+
+MENU VSHIFT 3
+
+LABEL silent
+        MENU LABEL Boot MyOwn Linux
+	KERNEL /boot/vmlinuz
+	APPEND initrd=/boot/initrd quiet live
+
+LABEL debug
+        MENU LABEL MyOwn Linux (Debug)
+	KERNEL /boot/vmlinuz
+	APPEND initrd=/boot/initrd verbose live
+
+LABEL existing
+	MENU LABEL Boot existing OS
+	COM32 chain.c32
+	APPEND hd0 0
+
+LABEL reboot
+        MENU LABEL Reboot
+        COM32 reboot.c32
+
+LABEL poweroff
+        MENU LABEL Poweroff
+        COM32 poweroff.c32
+```
+
+### Finally, generate the iso
+```
+# xorriso -as mkisofs \
+	-isohybrid-mbr syslinux-6.03/bios/mbr/isohdpfx.bin \
+	-c isolinux/boot.cat \
+	-b isolinux/isolinux.bin \
+	  -no-emul-boot \
+	  -boot-load-size 4 \
+	  -boot-info-table \
+	-eltorito-alt-boot \
+	  -no-emul-boot \
+	  -isohybrid-gpt-basdat \
+	  -volid LIVECD \
+	-o MyOwnLinuxLiveCD.iso live
+```
+The iso should be created into current directory with name `MyOwnLinuxLiveCD.iso`.
+
+### Disclaimer
+I'm not testing it myself on LFS because I dont have LFS system anywhere and I dont want build LFS just for this guide, so i need tester and report it here by opening an issue. Same with systemd, I dont have system running systemd anywhere right now. I'm just testing it on my own Venom Linux that is running runit as init system, and its almost close to LFS. Happy livecd-ing :)
