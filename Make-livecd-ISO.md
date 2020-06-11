@@ -49,9 +49,15 @@ $ cp syslinux-6.03/bios/com32/modules/poweroff.c32 live/isolinux
 ```
 
 #### Squash your LFS system into live directory
-I'm using zstd compression for squashing filesystem, you can use other compression if zstd not supported on your host's squashfs-tools. You can use `-e <directory>` to exclude directory into your squashed filesystem. Here i'm excluding /root and /tmp directory. I'm sure you dont want to include junks in your livecd iso.
+I'm using zstd compression for squashing filesystem, you can use other compression if zstd not supported on your host's squashfs-tools. You can use `-e <directory>` to exclude directory into your squashed filesystem. Here i'm excluding /dev, /proc, /sys, /run, /root and /tmp directory. I'm sure you dont want to include junks in your livecd iso.
 ```
-# mksquashfs /mnt/lfs live/rootfs/filesystem.sfs -b 1048576 -comp zstd -e /mnt/lfs/root/* -e /mnt/lfs/tmp/*
+# mksquashfs /mnt/lfs live/rootfs/filesystem.sfs -b 1048576 -comp zstd \
+    -e /mnt/lfs/root/* \
+    -e /mnt/lfs/tmp/* \
+    -e /mnt/lfs/dev/* \
+    -e /mnt/lfs/proc/* \
+    -e /mnt/lfs/sys/* \
+    -e /mnt/lfs/run/*
 ```
 
 #### Generate initrd using mkinitrd script cloned before
@@ -59,7 +65,7 @@ First you need to install `mkinitrd` into target system by using DESTDIR
 ```
 # make DESTDIR=/mnt/lfs install
 ```
-Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment.
+Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment. Dont forget to unmount virtual kernel filesystem (dev, proc, sys and run).
 ```
 # mkinitrd <kernelversion>
 # exit
