@@ -63,7 +63,7 @@ I'm using zstd compression for squashing filesystem, you can use other compressi
 #### Generate initrd using mkinitrd script cloned before
 First you need to install `mkinitrd` into target system by using DESTDIR
 ```
-# make DESTDIR=/mnt/lfs install
+# make -C mkinitrd DESTDIR=/mnt/lfs install
 ```
 Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment. Dont forget to unmount virtual kernel filesystem (dev, proc, sys and run).
 ```
