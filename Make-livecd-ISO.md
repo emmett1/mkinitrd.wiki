@@ -12,7 +12,7 @@ in this guide i'm targetting LFS but should work on other distro too. Your LFS s
 - cpio
 - installed kernel
 
-## Target kernel requirement (not 100% sure, need tester)
+## Target system kernel config requirement (not 100% sure, need tester)
 - CONFIG_OVERLAY_FS=m
 - CONFIG_CDROM=m
 - CONFIG_SQUASHFS=m
@@ -20,22 +20,22 @@ in this guide i'm targetting LFS but should work on other distro too. Your LFS s
 ## Now time to build the ISO
 I'm assuming your LFS system is in `/mnt/lfs` directory. Command in this guide that start with `$` is running as normal user and `#` is running as root.
 
-### Cloning mkinitrd repository
+#### Cloning mkinitrd repository
 ```
 $ git clone https://github.com/emmett1/mkinitrd
 ```
 
-### Fetch latest syslinux source
+#### Fetch latest syslinux source
 ```
 $ wget -c http://www.kernel.org/pub/linux/utils/boot/syslinux/syslinux-6.03.tar.xz
 ```
 
-### Prepare working directory for livecd
+#### Prepare working directory for livecd
 ```
 $ mkdir -p live/{rootfs,isolinux,boot}
 ```
 
-### Extract syslinux source then copy required files
+#### Extract syslinux source then copy required files
 ```
 $ tar xvf syslinux-6.03.tar.xz
 $ cp syslinux-6.03/bios/com32/elflink/ldlinux/ldlinux.c32 live/isolinux
@@ -48,13 +48,13 @@ $ cp syslinux-6.03/bios/com32/lib/libcom32.c32 live/isolinux
 $ cp syslinux-6.03/bios/com32/modules/poweroff.c32 live/isolinux
 ```
 
-### Squash your LFS system into live directory
+#### Squash your LFS system into live directory
 I'm using zstd compression for squashing filesystem, you can use other compression if zstd not supported on your host's squashfs-tools. You can use `-e <directory>` to exclude directory into your squashed filesystem. Here i'm excluding /root and /tmp directory. I'm sure you dont want to include junks in your livecd iso.
 ```
 # mksquashfs /mnt/lfs live/rootfs/filesystem.sfs -b 1048576 -comp zstd -e /mnt/lfs/root/* -e /mnt/lfs/tmp/*
 ```
 
-### Generate initrd using mkinitrd script cloned before
+#### Generate initrd using mkinitrd script cloned before
 First you need to install `mkinitrd` into target system by using DESTDIR
 ```
 # make DESTDIR=/mnt/lfs install
@@ -64,14 +64,14 @@ Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. M
 # mkinitrd <kernelversion>
 # exit
 ```
-### Copy kernel and initrd into live directory
+#### Copy kernel and initrd into live directory
 I'm assume your installed kernel with name `vmlinuz-<kernelversion>`. So copy over both kernel and initrd with name `vmlinuz` and `initrd` respectively into `live/boot/` directory. 
 ```
 $ cp -v /mnt/lfs/boot/vmlinuz-<kernelversion> live/boot/vmlinuz
 $ cp -v /mnt/lfs/boot/initrd-<kernelversion>.img live/boot/initrd
 ```
 
-### Write isolinux.cfg file
+#### Write isolinux.cfg file
 Write isolinux.cfg file into `live/isolinux/` directory. Heres is my own simple isolinux.cfg file.
 ```
 $ cat live/isolinux/isolinux.cfg
@@ -105,7 +105,7 @@ LABEL poweroff
         COM32 poweroff.c32
 ```
 
-### Finally, generate the iso
+#### Finally, generate the iso
 ```
 # xorriso -as mkisofs \
 	-isohybrid-mbr syslinux-6.03/bios/mbr/isohdpfx.bin \
@@ -122,5 +122,5 @@ LABEL poweroff
 ```
 The iso should be created into current directory with name `MyOwnLinuxLiveCD.iso`.
 
-### Disclaimer
+## Disclaimer
 I'm not testing it myself on LFS because I dont have LFS system anywhere and I dont want build LFS just for this guide, so i need tester and report it here by opening an issue. Same with systemd, I dont have system running systemd anywhere right now. I'm just testing it on my own Venom Linux that is running runit as init system, and its almost close to LFS. Happy livecd-ing :)
