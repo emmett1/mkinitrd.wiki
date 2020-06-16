@@ -91,7 +91,7 @@ First you need to install `mkinitrd` into target system by using DESTDIR
 ```
 # make -C mkinitrd DESTDIR=/mnt/lfs install
 ```
-Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment. Dont forget to unmount virtual kernel filesystem (dev, proc, sys and run).
+Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment. Dont forget to unmount virtual kernel filesystem (dev, proc, sys and run). If you want to change livecd label, modify it in `/etc/mkinitrd.d/livecd.run` in target system and on xorriso below. Default label is `LIVECD`.
 ```
 (chroot) # mkinitrd -k <kernelversion> -a livecd -o /boot/initrd-<kernelversion>.img
 (chroot) # exit
@@ -163,4 +163,4 @@ One more thing you can write a shell script to be execute right before booting l
 The iso should be created into current directory with name `MyOwnLinuxLiveCD.iso`.
 
 ## Disclaimer
-I'm not testing it myself on LFS because I dont have LFS system anywhere and I dont want build LFS just for this guide, so i need tester and report it here by opening an issue. Same with systemd, I dont have system running systemd anywhere right now. I'm just testing it on my own Venom Linux that is running runit as init system, and its almost close to LFS. Happy livecd-ing :)
+I'm not testing it myself on LFS systemd yet because I dont have LFS systemd anywhere and I dont want build LFS systemd just for this guide, so i need tester and report it here by opening an issue. I'm just testing it on my own Venom Linux that is running runit as init system, which is almost close to LFS, and LFS sysvinit. Happy livecd-ing :)
