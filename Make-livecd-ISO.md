@@ -93,7 +93,7 @@ First you need to install `mkinitrd` into target system by using DESTDIR
 ```
 Then chroot into target system. Use chroot method on chapter 6.81 on LFS book. Make sure you follow chapter 6.2 first to prepare virtual kernel file system before entering chroot environment. Then generate initrd by running `mkinitrd <kernelversion>`. `kernelversion` is required if you using different kernel version between host and target system. `initrd` will be created into `/boot` directory with name `initrd-<kernelversion>.img`. Make sure initrd is generated then exit chroot environment. Dont forget to unmount virtual kernel filesystem (dev, proc, sys and run).
 ```
-(chroot) # mkinitrd <kernelversion>
+(chroot) # mkinitrd -k <kernelversion> -a livecd -o /boot/initrd-<kernelversion>.img
 (chroot) # exit
 ```
 #### Copy kernel and initrd into live directory
@@ -116,12 +116,12 @@ MENU VSHIFT 3
 LABEL silent
         MENU LABEL Boot MyOwn Linux
 	KERNEL /boot/vmlinuz
-	APPEND initrd=/boot/initrd quiet live
+	APPEND initrd=/boot/initrd quiet
 
 LABEL debug
         MENU LABEL MyOwn Linux (Debug)
 	KERNEL /boot/vmlinuz
-	APPEND initrd=/boot/initrd verbose live
+	APPEND initrd=/boot/initrd verbose
 
 LABEL existing
 	MENU LABEL Boot existing OS
